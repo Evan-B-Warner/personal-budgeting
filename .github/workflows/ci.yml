@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm oxfmt
+
+      - name: Run linting
+        run: pnpm oxlint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Attempt to Generate DB Migration
+        run: pnpm -C packages/core generate
+
+      - name: Verify no DB Migration
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all -- packages/core)" ]; then
+            echo "::error::Core generation produced modified or new files."
+            git status --short --untracked-files=all -- packages/core
+            exit 1
+          fi
