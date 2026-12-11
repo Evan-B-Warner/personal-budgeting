@@ -1,5 +1,5 @@
 {
-  "name": "cache",
+  "name": "@personal-finance/cache",
   "version": "1.0.0",
   "description": "",
   "keywords": [],
@@ -12,9 +12,9 @@
     "oxfmt": "npx oxfmt .",
     "oxlint": "npx oxlint ."
   },
-  "packageManager": "pnpm@10.33.2",
   "dependencies": {
     "redis": "^6.4.0",
     "zod": "^4.6.7"
-  }
+  },
+  "packageManager": "pnpm@10.33.2"
 }

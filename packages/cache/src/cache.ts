@@ -29,10 +29,10 @@ export class Cache {
   };
 
   getMany = async <T extends z.ZodType>(
-    keys: string[],
+    keys: readonly string[],
     schema: T,
   ): Promise<Array<z.infer<T> | null>> => {
-    const values = await this.client.mGet(keys);
+    const values = await this.client.mGet([...keys]);
 
     return values.map((value) => this.zodParseString(value, schema));
   };

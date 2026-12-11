@@ -1,5 +1,5 @@
 {
-  "name": "core",
+  "name": "@personal-finance/core",
   "version": "1.0.0",
   "description": "",
   "keywords": [],
@@ -17,7 +17,8 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "drizzle-orm": "1.0.0-rc.6",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

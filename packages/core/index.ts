@@ -11,3 +11,8 @@ export const pool = new Pool({
 });
 
 export const db = drizzle({ client: pool });
+
+export * from './src/models/categories/index.js';
+export * from './src/models/incomes/index.js';
+export * from './src/models/transactions/index.js';
+export * from './src/models/users/index.js';
