@@ -1,0 +1,88 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1d712cec-9dec-44a9-b0d8-f30dcfb76220",
+  "prevIds": [
+    "b45b4cba-c53b-4d10-bafa-3c083aaf2cfb"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "categories",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.categories.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.categories",
+        "n|sch|public",
+        "n|col|public.categories.id"
+      ],
+      "sqlHash": "c05c01b3066fc301"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "categories",
+        "userId"
+      ],
+      "writes": [
+        "s|colprop|public.categories.userId.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.categories",
+        "n|sch|public",
+        "n|col|public.categories.userId"
+      ],
+      "sqlHash": "cbc75707a900bd24"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "incomes",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.incomes.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.incomes",
+        "n|sch|public",
+        "n|col|public.incomes.id"
+      ],
+      "sqlHash": "deefe45a646314bd"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"categories\",\"id\"]",
+      "set": {
+        "default": "gen_random_uuid()"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"categories\",\"userId\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"incomes\",\"id\"]",
+      "set": {
+        "default": "gen_random_uuid()"
+      }
+    }
+  ]
+}

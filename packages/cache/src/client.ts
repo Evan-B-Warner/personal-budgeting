@@ -31,3 +31,5 @@ export const disconnectRedis = async (): Promise<void> => {
     await redis.close();
   }
 };
+
+await connectRedis();

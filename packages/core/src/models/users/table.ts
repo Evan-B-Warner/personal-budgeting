@@ -1,7 +1,8 @@
-import { pgTable, varchar, uuid } from 'drizzle-orm/pg-core';
+import { pgTable, varchar } from 'drizzle-orm/pg-core';
+import { sharedColumns } from '../shared/shared-columns.js';
 
 export const users = pgTable('users', {
-  id: uuid().primaryKey(),
+  ...sharedColumns,
   email: varchar().notNull(),
   password: varchar().notNull(),
 });
