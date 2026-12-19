@@ -97,6 +97,9 @@ importers:
       '@pothos/core':
         specifier: ^4.18.1
         version: 4.18.1(graphql@17.1.0)
+      '@pothos/plugin-scope-auth':
+        specifier: ^4.6.0
+        version: 4.6.0(@pothos/core@4.18.1(graphql@17.1.0))(graphql@17.1.0)
       graphql:
         specifier: ^17.1.0
         version: 17.1.0
@@ -588,6 +591,12 @@ packages:
   '@pothos/core@4.18.1':
     resolution: {integrity: sha512-BkrVQ9e50jL+hRiR7bF5LVhJ62uzgpMATM4wANsiLQXPCpBCOSw5OTT3cEJYob1j8YaZYJe/gm+2K9O0tPHOEw==}
     peerDependencies:
+      graphql: ^16.10.0 || ^17.0.0
+
+  '@pothos/plugin-scope-auth@4.6.0':
+    resolution: {integrity: sha512-/QlNi+qwURA/boqYNbX10gMnZnljKG1V4l9ur1aUR01VtOJ4Wrqseqot8IMuRAw8c7zzqjhMOJSCVwOIRWDc/g==}
+    peerDependencies:
+      '@pothos/core': '*'
       graphql: ^16.10.0 || ^17.0.0
 
   '@redis/bloom@6.4.0':
@@ -1668,6 +1677,11 @@ snapshots:
 
   '@pothos/core@4.18.1(graphql@17.1.0)':
     dependencies:
+      graphql: 17.1.0
+
+  '@pothos/plugin-scope-auth@4.6.0(@pothos/core@4.18.1(graphql@17.1.0))(graphql@17.1.0)':
+    dependencies:
+      '@pothos/core': 4.18.1(graphql@17.1.0)
       graphql: 17.1.0
 
   '@redis/bloom@6.4.0(@redis/client@6.4.0)':

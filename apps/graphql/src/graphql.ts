@@ -3,6 +3,7 @@ import { schema } from '@personal-finance/graphql';
 import { createCategoryLoaders } from '@personal-finance/loaders';
 import type { Cache } from '@personal-finance/cache';
 import type { GraphQLContext } from '@personal-finance/graphql';
+import { validateAccessToken } from '@personal-finance/graphql/src/utils/auth.js';
 
 export const createGraphQLServer = (cache: Cache): YogaServerInstance<{}, GraphQLContext> => {
   return createYoga({
@@ -11,8 +12,14 @@ export const createGraphQLServer = (cache: Cache): YogaServerInstance<{}, GraphQ
     graphiql: {
       title: 'Personal Finance GraphQL',
     },
-    context: async () => ({
-      loaders: createCategoryLoaders(cache),
-    }),
+    context: async ({ request }) => {
+      const token = request.headers.get('Authorization');
+      const session = await validateAccessToken(token);
+
+      return {
+        loaders: createCategoryLoaders(cache),
+        session,
+      };
+    },
   });
 };

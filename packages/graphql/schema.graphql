@@ -1,0 +1,63 @@
+input AmountHistoryInput {
+  amount: Float!
+  date: Date!
+}
+
+type AmountHistoryItem {
+  amount: Float
+  date: Date
+}
+
+type Category {
+  amount: Float
+  amountHistory: [AmountHistoryItem!]
+  createdAt: Date
+  description: String
+  id: String
+  name: String
+  type: CategoryType
+  updatedAt: Date
+  userId: String
+}
+
+input CategoryInput {
+  id: String!
+}
+
+enum CategoryType {
+  SAVINGS
+  SPENDING
+}
+
+input CreateCategoryInput {
+  amount: Float!
+  description: String!
+  name: String!
+  type: CategoryType!
+}
+
+scalar Date
+
+input DeleteCategoryInput {
+  id: String!
+}
+
+type Mutation {
+  createCategory(input: CreateCategoryInput!): Category
+  deleteCategory(input: DeleteCategoryInput!): Category
+  updateCategory(input: UpdateCategoryInput!): Category
+}
+
+type Query {
+  category(input: CategoryInput!): Category
+  myCategories: [Category!]
+}
+
+input UpdateCategoryInput {
+  amount: Float
+  amountHistory: [AmountHistoryInput!]
+  description: String
+  id: String!
+  name: String
+  type: CategoryType
+}

@@ -13,6 +13,8 @@ export class Cache {
 
         if (parsed.success) {
           result = parsed.data;
+        } else {
+          console.error(`Failed to parse cached value: ${parsed.error}`);
         }
       }
 

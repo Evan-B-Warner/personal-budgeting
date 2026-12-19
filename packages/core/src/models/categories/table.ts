@@ -24,8 +24,8 @@ export const categories = pgTable('categories', {
 
 export const CategorySchema = z.object({
   id: z.string(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date(),
   userId: z.string(),
   name: z.string(),
   description: z.string(),
@@ -35,7 +35,7 @@ export const CategorySchema = z.object({
     .array(
       z.object({
         amount: z.number(),
-        date: z.date(),
+        date: z.coerce.date(),
       }),
     )
     .nullable(),
@@ -43,4 +43,6 @@ export const CategorySchema = z.object({
 
 export type Category = typeof categories.$inferSelect;
 export type NewCategory = typeof categories.$inferInsert;
-export type UpdateCategory = Partial<Omit<NewCategory, 'id' | 'createdAt' | 'updatedAt'>>;
+export type UpdateCategory = Partial<
+  Omit<NewCategory, 'id' | 'createdAt' | 'updatedAt' | 'userId'>
+>;
