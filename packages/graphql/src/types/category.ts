@@ -55,7 +55,7 @@ builder.queryField('category', (t) =>
       input: t.arg({ type: CategoryInput, required: true }),
     },
     shield: async ({ args, context }) => {
-      if (context.session.type === 'public') {
+      if (context.session.type !== 'user') {
         return false;
       }
 
@@ -98,7 +98,7 @@ builder.mutationField('createCategory', (t) =>
     },
     shield: ({ context }) => context.session.type !== 'public',
     resolve: (_parent, { input }, context) => {
-      if (context.session.type === 'public') {
+      if (context.session.type !== 'user') {
         throw ForbiddenError;
       }
 
@@ -133,7 +133,7 @@ builder.mutationField('updateCategory', (t) =>
       input: t.arg({ type: UpdateCategoryInput, required: true }),
     },
     shield: async ({ args, context }) => {
-      if (context.session.type === 'public') {
+      if (context.session.type !== 'user') {
         return false;
       }
 
@@ -170,7 +170,7 @@ builder.mutationField('deleteCategory', (t) =>
       input: t.arg({ type: DeleteCategoryInput, required: true }),
     },
     shield: async ({ args, context }) => {
-      if (context.session.type === 'public') {
+      if (context.session.type !== 'user') {
         return false;
       }
 

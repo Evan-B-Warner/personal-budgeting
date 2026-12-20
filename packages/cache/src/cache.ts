@@ -39,10 +39,10 @@ export class Cache {
     return values.map((value) => this.zodParseString(value, schema));
   };
 
-  set = async <T>(key: string, value: T): Promise<void> => {
+  set = async <T>(key: string, value: T, ttl?: number): Promise<void> => {
     const serialized = JSON.stringify(value);
 
-    await this.client.set(key, serialized);
+    await this.client.set(key, serialized, ttl ? { EX: ttl } : {});
   };
 
   delete = async (keys: string | string[]): Promise<boolean> => {

@@ -36,21 +36,48 @@ input CreateCategoryInput {
   type: CategoryType!
 }
 
+input CreateUserInput {
+  email: String!
+  password: String!
+}
+
+type CreateUserResponse {
+  email: String!
+  password: String!
+}
+
 scalar Date
 
 input DeleteCategoryInput {
   id: String!
 }
 
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type LoginResponse {
+  accessToken: String
+  userId: String
+}
+
 type Mutation {
   createCategory(input: CreateCategoryInput!): Category
+  createUser(input: CreateUserInput!): CreateUserResponse
   deleteCategory(input: DeleteCategoryInput!): Category
+  login(input: LoginInput!): LoginResponse
+  refreshSession: RefreshSession
   updateCategory(input: UpdateCategoryInput!): Category
 }
 
 type Query {
   category(input: CategoryInput!): Category
   myCategories: [Category!]
+}
+
+type RefreshSession {
+  accessToken: String
 }
 
 input UpdateCategoryInput {

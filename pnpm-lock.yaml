@@ -35,6 +35,9 @@ importers:
       '@personal-finance/loaders':
         specifier: workspace:*
         version: link:../../packages/loaders
+      cookie:
+        specifier: ^2.0.2
+        version: 2.0.2
       express:
         specifier: ^5.3.0
         version: 5.3.0
@@ -88,6 +91,9 @@ importers:
 
   packages/graphql:
     dependencies:
+      '@personal-finance/cache':
+        specifier: workspace:*
+        version: link:../cache
       '@personal-finance/core':
         specifier: workspace:*
         version: link:../core
@@ -100,9 +106,21 @@ importers:
       '@pothos/plugin-scope-auth':
         specifier: ^4.6.0
         version: 4.6.0(@pothos/core@4.18.1(graphql@17.1.0))(graphql@17.1.0)
+      cookie:
+        specifier: ^2.0.2
+        version: 2.0.2
+      dotenv:
+        specifier: ^18.0.10
+        version: 18.0.10
       graphql:
         specifier: ^17.1.0
         version: 17.1.0
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/loaders:
     dependencies:
@@ -881,6 +899,10 @@ packages:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
     engines: {node: '>= 0.6'}
 
+  cookie@2.0.2:
+    resolution: {integrity: sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==}
+    engines: {node: '>=22'}
+
   dataloader@2.2.3:
     resolution: {integrity: sha512-y2krtASINtPFS1rSDjacrFgn1dcUuoREVabwlOGOe4SdxenREqwjwjElAdwvbGM7kgZz9a3KVicWR7vcz8rnzA==}
 
@@ -1171,6 +1193,9 @@ packages:
 
   is-promise@4.0.0:
     resolution: {integrity: sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ==}
+
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   lru-cache@10.4.3:
     resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
@@ -1901,6 +1926,8 @@ snapshots:
 
   cookie@0.7.2: {}
 
+  cookie@2.0.2: {}
+
   dataloader@2.2.3: {}
 
   debug@4.4.3:
@@ -2090,6 +2117,8 @@ snapshots:
   ipaddr.js@1.9.1: {}
 
   is-promise@4.0.0: {}
+
+  jose@6.3.1: {}
 
   lru-cache@10.4.3: {}
 
