@@ -18,7 +18,7 @@ const toCacheKey = (id: string, prefix?: string) => {
 export const loadWithCache = async <T extends z.ZodType>(
   ids: readonly string[],
   cache: Cache,
-  fetch: (ids: string[], schema: T) => Promise<Array<z.infer<T> | Error>>,
+  fetch: (ids: string[]) => Promise<Array<z.infer<T>>>,
   schema: T,
   cachePrefix?: string,
 ) => {
@@ -28,7 +28,7 @@ export const loadWithCache = async <T extends z.ZodType>(
   );
 
   const notCached = ids.filter((_, index) => cached[index] === null);
-  const fetched = notCached.length > 0 ? await fetch(notCached, schema) : [];
+  const fetched = notCached.length > 0 ? await fetch(notCached) : [];
 
   await Promise.all(
     fetched.map((f) =>
@@ -48,7 +48,7 @@ export const loadWithCache = async <T extends z.ZodType>(
 export const loadGroupedWithCache = async <T extends z.ZodType>(
   ids: readonly string[],
   cache: Cache,
-  fetch: (ids: string[], schema: T) => Promise<Array<Array<z.infer<T>> | Error>>,
+  fetch: (ids: string[]) => Promise<Array<Array<z.infer<T>>>>,
   schema: T,
   cachePrefix: string,
 ) => {
@@ -58,7 +58,7 @@ export const loadGroupedWithCache = async <T extends z.ZodType>(
   );
 
   const notCached = ids.filter((_, index) => cached[index] === null);
-  const fetched = notCached.length > 0 ? await fetch(notCached, schema) : [];
+  const fetched = notCached.length > 0 ? await fetch(notCached) : [];
 
   await Promise.all(
     notCached.map((id, index) =>

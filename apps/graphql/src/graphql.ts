@@ -1,6 +1,6 @@
 import { createYoga, type YogaServerInstance } from 'graphql-yoga';
 import { schema } from '@personal-finance/graphql';
-import { createCategoryLoaders } from '@personal-finance/loaders';
+import { createLoaders } from '@personal-finance/loaders';
 import type { Cache } from '@personal-finance/cache';
 import type { GraphQLContext } from '@personal-finance/graphql';
 import {
@@ -25,7 +25,7 @@ export const createGraphQLServer = (cache: Cache): YogaServerInstance<{}, GraphQ
       return {
         headers: request.headers,
         cache,
-        loaders: createCategoryLoaders(cache),
+        loaders: createLoaders(cache),
         session,
         setRefreshToken: (token: string) => {
           refreshTokens.set(request, token);

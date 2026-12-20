@@ -33,8 +33,8 @@ builder.mutationField('login', (t) =>
       let accessToken = null;
 
       if (userId) {
-        accessToken = await createToken(context.cache, userId, 'access_token');
-        context.setRefreshToken(await createToken(context.cache, userId, 'refresh_token'));
+        accessToken = await createToken(context, userId, 'access_token');
+        context.setRefreshToken(await createToken(context, userId, 'refresh_token'));
       }
 
       return { userId, accessToken };
@@ -62,7 +62,7 @@ builder.mutationField('refreshSession', (t) =>
       const cookies = parseCookie(context.headers.get('Cookie') ?? '');
       const refreshToken = cookies['refreshToken'];
 
-      return { accessToken: await refreshAccessToken(context.cache, refreshToken) };
+      return { accessToken: await refreshAccessToken(context, refreshToken) };
     },
   }),
 );
