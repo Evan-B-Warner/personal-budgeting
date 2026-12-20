@@ -57,17 +57,8 @@ export const loadGroupedWithCache = async <T extends z.ZodType>(
     z.array(schema),
   );
 
-  console.log(
-    'IDS',
-    ids.map((id) => toCacheKey(id, cachePrefix)),
-  );
-
-  console.log('CACHED RESULTS', cached);
-
   const notCached = ids.filter((_, index) => cached[index] === null);
   const fetched = notCached.length > 0 ? await fetch(notCached, schema) : [];
-
-  console.log('CACHE', ids.length, notCached.length, fetched.length);
 
   await Promise.all(
     notCached.map((id, index) =>
