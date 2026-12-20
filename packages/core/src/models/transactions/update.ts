@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '../../../index.js';
 import { transactions, type Transaction, type UpdateTransaction } from './table.js';
 
-export const updateCategory = async (
+export const updateTransaction = async (
   id: string,
   updates: UpdateTransaction,
 ): Promise<Transaction | undefined> => {

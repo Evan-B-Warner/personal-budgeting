@@ -1,0 +1,90 @@
+input AmountHistoryInput {
+  amount: Float!
+  date: Date!
+}
+
+type AmountHistoryItem {
+  amount: Float
+  date: Date
+}
+
+type Category {
+  amount: Float
+  amountHistory: [AmountHistoryItem!]
+  createdAt: Date
+  description: String
+  id: String
+  name: String
+  type: CategoryType
+  updatedAt: Date
+  userId: String
+}
+
+input CategoryInput {
+  id: String!
+}
+
+enum CategoryType {
+  SAVINGS
+  SPENDING
+}
+
+input CreateCategoryInput {
+  amount: Float!
+  description: String!
+  name: String!
+  type: CategoryType!
+}
+
+input CreateUserInput {
+  email: String!
+  password: String!
+}
+
+type CreateUserResponse {
+  email: String!
+  password: String!
+}
+
+scalar Date
+
+input DeleteCategoryInput {
+  id: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type LoginResponse {
+  accessToken: String
+  userId: String
+}
+
+type Mutation {
+  createCategory(input: CreateCategoryInput!): Category
+  createUser(input: CreateUserInput!): CreateUserResponse
+  deleteCategory(input: DeleteCategoryInput!): Category
+  login(input: LoginInput!): LoginResponse
+  refreshSession: RefreshSession
+  updateCategory(input: UpdateCategoryInput!): Category
+}
+
+type Query {
+  category(input: CategoryInput!): Category
+  myCategories: [Category!]
+}
+
+type RefreshSession {
+  accessToken: String
+}
+
+input UpdateCategoryInput {
+  amount: Float
+  amountHistory: [AmountHistoryInput!]
+  description: String
+  id: String!
+  name: String
+  type: CategoryType
+}

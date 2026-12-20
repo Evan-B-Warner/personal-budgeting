@@ -8,9 +8,10 @@ import {
 } from 'drizzle-orm/pg-core';
 import { users } from '../users/table.js';
 import { categories } from '../categories/table.js';
+import { sharedColumns } from '../shared/shared-columns.js';
 
 export const transactions = pgTable('transactions', {
-  id: uuid().primaryKey(),
+  ...sharedColumns,
   userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
   date: date().notNull(),
   amount: doublePrecision().notNull(),
