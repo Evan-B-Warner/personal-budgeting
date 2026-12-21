@@ -13,7 +13,9 @@ import * as z from 'zod';
 
 export const transactions = pgTable('transactions', {
   ...sharedColumns,
-  userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+  userId: uuid()
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
   date: date().notNull(),
   amount: doublePrecision().notNull(),
   description: varchar(),

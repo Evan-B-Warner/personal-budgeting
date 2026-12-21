@@ -20,12 +20,13 @@ export const createGraphQLServer = (cache: Cache): YogaServerInstance<{}, GraphQ
     },
     context: async ({ request }) => {
       const token = request.headers.get('Authorization');
-      const session = await validateAccessToken(cache, token);
+      const loaders = createLoaders(cache);
+      const session = await validateAccessToken(cache, loaders, token);
 
       return {
         headers: request.headers,
         cache,
-        loaders: createLoaders(cache),
+        loaders,
         session,
         setRefreshToken: (token: string) => {
           refreshTokens.set(request, token);

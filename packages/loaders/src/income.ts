@@ -1,12 +1,20 @@
 import DataLoader from 'dataloader';
-import { type Income, findIncomesByIds, IncomeSchema } from '@personal-finance/core';
+import {
+  type Income,
+  findIncomesByIds,
+  findIncomesByUserIds,
+  IncomeSchema,
+} from '@personal-finance/core';
 import type { Cache } from '@personal-finance/cache';
-import { loadWithCache } from './load.js';
+import { loadGroupedWithCache, loadWithCache } from './load.js';
 
 export const createIncomeLoaders = (cache: Cache) => {
   return {
-    users: new DataLoader<string, Income>(
+    incomes: new DataLoader<string, Income>(
       async (ids) => await loadWithCache(ids, cache, findIncomesByIds, IncomeSchema),
+    ),
+    userIncomes: new DataLoader<string, Income[]>(async (userIds) =>
+      loadGroupedWithCache(userIds, cache, findIncomesByUserIds, IncomeSchema, 'user-incomes'),
     ),
   };
 };

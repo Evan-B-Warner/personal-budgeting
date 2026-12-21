@@ -7,4 +7,4 @@ export {
 export { createTransaction } from './create.js';
 export { deleteTransaction } from './delete.js';
 export { updateTransaction } from './update.js';
-export { findTransactionsByIds } from './find.js';
+export { findTransactionsByIds, findTransactionsByUserIds } from './find.js';

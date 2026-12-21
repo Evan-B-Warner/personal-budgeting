@@ -2,4 +2,4 @@ export { type Income, type NewIncome, type UpdateIncome, IncomeSchema } from './
 export { createIncome } from './create.js';
 export { deleteIncome } from './delete.js';
 export { updateIncome } from './update.js';
-export { findIncomesByIds } from './find.js';
+export { findIncomesByIds, findIncomesByUserIds } from './find.js';

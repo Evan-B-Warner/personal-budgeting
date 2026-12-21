@@ -5,7 +5,9 @@ import * as z from 'zod';
 
 export const incomes = pgTable('incomes', {
   ...sharedColumns,
-  userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+  userId: uuid()
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
   amount: doublePrecision().notNull(),
   name: varchar().notNull(),
 });

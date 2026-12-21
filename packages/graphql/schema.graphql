@@ -36,6 +36,11 @@ input CreateCategoryInput {
   type: CategoryType!
 }
 
+input CreateIncomeInput {
+  amount: Float!
+  name: String!
+}
+
 input CreateUserInput {
   email: String!
   password: String!
@@ -52,6 +57,22 @@ input DeleteCategoryInput {
   id: String!
 }
 
+input DeleteIncomeInput {
+  id: String!
+}
+
+type Income {
+  amount: Float
+  createdAt: Date
+  id: String
+  name: String
+  updatedAt: Date
+}
+
+input IncomeInput {
+  id: String!
+}
+
 input LoginInput {
   email: String!
   password: String!
@@ -64,16 +85,21 @@ type LoginResponse {
 
 type Mutation {
   createCategory(input: CreateCategoryInput!): Category
+  createIncome(input: CreateIncomeInput!): Income
   createUser(input: CreateUserInput!): CreateUserResponse
   deleteCategory(input: DeleteCategoryInput!): Category
+  deleteIncome(input: DeleteIncomeInput!): Income
   login(input: LoginInput!): LoginResponse
   refreshSession: RefreshSession
   updateCategory(input: UpdateCategoryInput!): Category
+  updateIncome(input: UpdateIncomeInput!): Income
 }
 
 type Query {
   category(input: CategoryInput!): Category
+  income(input: IncomeInput!): Income
   myCategories: [Category!]
+  myIncomes: [Income!]
 }
 
 type RefreshSession {
@@ -87,4 +113,10 @@ input UpdateCategoryInput {
   id: String!
   name: String
   type: CategoryType
+}
+
+input UpdateIncomeInput {
+  amount: Float
+  id: String!
+  name: String
 }

@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 import * as z from 'zod';
 import type { GraphQLContext } from '../context.js';
+import type { Cache } from '@personal-finance/cache';
 
 const ACCESS_TOKEN_SECONDS = 15 * 60;
 export const REFRESH_TOKEN_SECONDS = 24 * 60 * 60;
@@ -64,7 +65,8 @@ export const createToken = async (context: GraphQLContext, userId: string, type:
 };
 
 export const validateAccessToken = async (
-  context: GraphQLContext,
+  cache: Cache,
+  loaders: GraphQLContext['loaders'],
   token: string | null,
 ): Promise<Session> => {
   if (!token) {
@@ -92,9 +94,9 @@ export const validateAccessToken = async (
     return publicSession;
   }
 
-  const user = await context.loaders.users.load(userId);
+  const user = await loaders.users.load(userId);
 
-  const stored = await context.cache.get(tokenCacheKey(userId, 'access_token'), z.string());
+  const stored = await cache.get(tokenCacheKey(userId, 'access_token'), z.string());
   if (stored !== token) {
     return publicSession;
   }
