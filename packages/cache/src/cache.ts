@@ -51,4 +51,10 @@ export class Cache {
 
     return deleted > 0;
   };
+
+  invalidate = async (id: string) => {
+    const groupKeys = await this.get(`${id}:groups`, z.array(z.string()));
+
+    await this.delete([id, ...(groupKeys ?? [])]);
+  };
 }

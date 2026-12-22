@@ -1,6 +1,6 @@
 import { createYoga, type YogaServerInstance } from 'graphql-yoga';
 import { schema } from '@personal-finance/graphql';
-import { createCategoryLoaders } from '@personal-finance/loaders';
+import { createLoaders } from '@personal-finance/loaders';
 import type { Cache } from '@personal-finance/cache';
 import type { GraphQLContext } from '@personal-finance/graphql';
 import {
@@ -20,12 +20,13 @@ export const createGraphQLServer = (cache: Cache): YogaServerInstance<{}, GraphQ
     },
     context: async ({ request }) => {
       const token = request.headers.get('Authorization');
-      const session = await validateAccessToken(cache, token);
+      const loaders = createLoaders(cache);
+      const session = await validateAccessToken(cache, loaders, token);
 
       return {
         headers: request.headers,
         cache,
-        loaders: createCategoryLoaders(cache),
+        loaders,
         session,
         setRefreshToken: (token: string) => {
           refreshTokens.set(request, token);

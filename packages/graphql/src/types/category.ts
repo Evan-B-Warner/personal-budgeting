@@ -7,8 +7,9 @@ import {
   type Category,
 } from '@personal-finance/core';
 import { ForbiddenError } from '../utils/errors.js';
+import { UserType } from './user.js';
 
-const CategoryType = builder.enumType('CategoryType', {
+const CategoryTypeEnum = builder.enumType('CategoryTypeEnum', {
   values: ['SPENDING', 'SAVINGS'] as const,
 });
 
@@ -21,9 +22,9 @@ AmountHistoryItemRef.implement({
   }),
 });
 
-const CategoryRef = builder.objectRef<Category>('Category');
+export const CategoryType = builder.objectRef<Category>('CategoryType');
 
-CategoryRef.implement({
+CategoryType.implement({
   fields: (t) => ({
     id: t.exposeString('id'),
     createdAt: t.expose('createdAt', {
@@ -33,9 +34,15 @@ CategoryRef.implement({
       type: 'Date',
     }),
     userId: t.exposeString('userId'),
+    user: t.field({
+      type: UserType,
+      nullable: true,
+      resolve: (parent, _, context) =>
+        parent.userId ? context.loaders.users.load(parent.userId) : null,
+    }),
     name: t.exposeString('name'),
     description: t.exposeString('description'),
-    type: t.field({ type: CategoryType, resolve: (parent) => parent.type }),
+    type: t.field({ type: CategoryTypeEnum, resolve: (parent) => parent.type }),
     amount: t.exposeFloat('amount'),
     amountHistory: t.expose('amountHistory', { type: [AmountHistoryItemRef] }),
   }),
@@ -49,7 +56,7 @@ const CategoryInput = builder.inputType('CategoryInput', {
 
 builder.queryField('category', (t) =>
   t.field({
-    type: CategoryRef,
+    type: CategoryType,
     nullable: true,
     args: {
       input: t.arg({ type: CategoryInput, required: true }),
@@ -68,7 +75,7 @@ builder.queryField('category', (t) =>
 
 builder.queryField('myCategories', (t) =>
   t.field({
-    type: [CategoryRef],
+    type: [CategoryType],
     nullable: true,
     args: {},
     shield: ({ context }) => context.session.type !== 'public',
@@ -84,14 +91,14 @@ const CreateCategoryInput = builder.inputType('CreateCategoryInput', {
   fields: (t) => ({
     name: t.string({ required: true }),
     description: t.string({ required: true }),
-    type: t.field({ type: CategoryType, required: true }),
+    type: t.field({ type: CategoryTypeEnum, required: true }),
     amount: t.float({ required: true }),
   }),
 });
 
 builder.mutationField('createCategory', (t) =>
   t.field({
-    type: CategoryRef,
+    type: CategoryType,
     nullable: true,
     args: {
       input: t.arg({ type: CreateCategoryInput, required: true }),
@@ -119,7 +126,7 @@ const UpdateCategoryInput = builder.inputType('UpdateCategoryInput', {
     id: t.string({ required: true }),
     name: t.string({ required: false }),
     description: t.string({ required: false }),
-    type: t.field({ type: CategoryType, required: false }),
+    type: t.field({ type: CategoryTypeEnum, required: false }),
     amount: t.float({ required: false }),
     amountHistory: t.field({ type: [AmountHistoryInput], required: false }),
   }),
@@ -127,7 +134,7 @@ const UpdateCategoryInput = builder.inputType('UpdateCategoryInput', {
 
 builder.mutationField('updateCategory', (t) =>
   t.field({
-    type: CategoryRef,
+    type: CategoryType,
     nullable: true,
     args: {
       input: t.arg({ type: UpdateCategoryInput, required: true }),
@@ -140,7 +147,7 @@ builder.mutationField('updateCategory', (t) =>
       const category = await context.loaders.categories.load(args.id);
       return category.userId === context.session.userId;
     },
-    resolve: async (_parent, { input }) => {
+    resolve: async (_parent, { input }, context) => {
       const { id, ...updates } = input;
 
       const categoryUpdates = {
@@ -151,7 +158,12 @@ builder.mutationField('updateCategory', (t) =>
         ...(updates.amountHistory ? { amountHistory: updates.amountHistory } : {}),
       };
 
-      return await updateCategory(id, categoryUpdates);
+      const updatedCategory = await updateCategory(id, categoryUpdates);
+      if (updatedCategory) {
+        await context.cache.invalidate(updatedCategory.id);
+      }
+
+      return updatedCategory;
     },
   }),
 );
@@ -164,7 +176,7 @@ const DeleteCategoryInput = builder.inputType('DeleteCategoryInput', {
 
 builder.mutationField('deleteCategory', (t) =>
   t.field({
-    type: CategoryRef,
+    type: CategoryType,
     nullable: true,
     args: {
       input: t.arg({ type: DeleteCategoryInput, required: true }),
@@ -177,8 +189,13 @@ builder.mutationField('deleteCategory', (t) =>
       const category = await context.loaders.categories.load(args.id);
       return category.userId === context.session.userId;
     },
-    resolve: async (_parent, { input }) => {
-      return await deleteCategory(input.id);
+    resolve: async (_parent, { input }, context) => {
+      const deletedCategory = await deleteCategory(input.id);
+      if (deletedCategory) {
+        await context.cache.invalidate(deletedCategory.id);
+      }
+
+      return deletedCategory;
     },
   }),
 );

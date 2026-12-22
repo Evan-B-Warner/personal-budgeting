@@ -1,7 +1,7 @@
-import { findUsersByIds } from '@personal-finance/core';
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
-import type { Cache } from '@personal-finance/cache';
 import * as z from 'zod';
+import type { GraphQLContext } from '../context.js';
+import type { Cache } from '@personal-finance/cache';
 
 const ACCESS_TOKEN_SECONDS = 15 * 60;
 export const REFRESH_TOKEN_SECONDS = 24 * 60 * 60;
@@ -43,7 +43,7 @@ type TokenSchema = z.infer<typeof tokenSchema>;
 
 const tokenCacheKey = (userId: string, type: TokenType) => `${userId}:${type}`;
 
-export const createToken = async (cache: Cache, userId: string, type: TokenType) => {
+export const createToken = async (context: GraphQLContext, userId: string, type: TokenType) => {
   const tokenPayload: TokenSchema = {
     type,
     userId,
@@ -55,7 +55,7 @@ export const createToken = async (cache: Cache, userId: string, type: TokenType)
     .setExpirationTime(`${type === 'access_token' ? ACCESS_TOKEN_SECONDS : REFRESH_TOKEN_SECONDS}s`)
     .sign(getTokenSecret(type));
 
-  await cache.set(
+  await context.cache.set(
     tokenCacheKey(userId, type),
     token,
     type === 'access_token' ? ACCESS_TOKEN_SECONDS : REFRESH_TOKEN_SECONDS,
@@ -64,7 +64,11 @@ export const createToken = async (cache: Cache, userId: string, type: TokenType)
   return token;
 };
 
-export const validateAccessToken = async (cache: Cache, token: string | null): Promise<Session> => {
+export const validateAccessToken = async (
+  cache: Cache,
+  loaders: GraphQLContext['loaders'],
+  token: string | null,
+): Promise<Session> => {
   if (!token) {
     return publicSession;
   }
@@ -90,11 +94,7 @@ export const validateAccessToken = async (cache: Cache, token: string | null): P
     return publicSession;
   }
 
-  const [user] = await findUsersByIds([userId]);
-
-  if (!user) {
-    return publicSession;
-  }
+  const user = await loaders.users.load(userId);
 
   const stored = await cache.get(tokenCacheKey(userId, 'access_token'), z.string());
   if (stored !== token) {
@@ -105,7 +105,7 @@ export const validateAccessToken = async (cache: Cache, token: string | null): P
 };
 
 export const refreshAccessToken = async (
-  cache: Cache,
+  context: GraphQLContext,
   token?: string | null,
 ): Promise<string | null> => {
   if (!token) {
@@ -124,16 +124,10 @@ export const refreshAccessToken = async (
     return null;
   }
 
-  const [user] = await findUsersByIds([userId]);
-
-  if (!user) {
-    return null;
-  }
-
-  const stored = await cache.get(tokenCacheKey(userId, 'refresh_token'), z.string());
+  const stored = await context.cache.get(tokenCacheKey(userId, 'refresh_token'), z.string());
   if (stored !== token) {
     return null;
   }
 
-  return await createToken(cache, userId, 'access_token');
+  return await createToken(context, userId, 'access_token');
 };

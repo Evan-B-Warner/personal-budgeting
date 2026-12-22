@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e95319d9-54ba-4380-9771-53105430f531",
+  "prevIds": ["7ddb6e0e-0720-41ce-8f65-a1cf24aca60c"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "incomes", "userId"],
+      "writes": ["s|colprop|public.incomes.userId.notNull"],
+      "reads": ["n|tbl|public.incomes", "n|sch|public", "n|col|public.incomes.userId"],
+      "sqlHash": "4214465826f86b39"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "transactions", "userId"],
+      "writes": ["s|colprop|public.transactions.userId.notNull"],
+      "reads": ["n|tbl|public.transactions", "n|sch|public", "n|col|public.transactions.userId"],
+      "sqlHash": "36cdd03a78a47945"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"incomes\",\"userId\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"transactions\",\"userId\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

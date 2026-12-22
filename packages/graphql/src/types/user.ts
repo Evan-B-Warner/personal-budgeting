@@ -8,14 +8,14 @@ const CreateUserInput = builder.inputType('CreateUserInput', {
   }),
 });
 
-type CreateUserResponse = {
+type UserType = {
   email: string;
   password: string;
 };
 
-const CreateUserResponseRef = builder.objectRef<CreateUserResponse>('CreateUserResponse');
+export const UserType = builder.objectRef<UserType>('UserType');
 
-CreateUserResponseRef.implement({
+UserType.implement({
   fields: (t) => ({
     email: t.exposeString('email', { nullable: false }),
     password: t.exposeString('password', { nullable: false }),
@@ -24,7 +24,7 @@ CreateUserResponseRef.implement({
 
 builder.mutationField('createUser', (t) =>
   t.field({
-    type: CreateUserResponseRef,
+    type: UserType,
     args: { input: t.arg({ type: CreateUserInput, required: true }) },
     shield: async ({ context }) => context.session.type === 'server',
     resolve: async (_parent, { input }) => await createUser(input),
