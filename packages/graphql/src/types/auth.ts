@@ -2,6 +2,7 @@ import { builder } from '../builder.js';
 import { parseCookie } from 'cookie';
 import { createToken, refreshAccessToken } from '../utils/auth.js';
 import { validateLogin } from '@personal-finance/core';
+import { UserType } from './user.js';
 
 const LoginInput = builder.inputType('LoginInput', {
   fields: (t) => ({
@@ -20,6 +21,12 @@ const LoginResponseRef = builder.objectRef<LoginResponse>('LoginResponse');
 LoginResponseRef.implement({
   fields: (t) => ({
     userId: t.exposeString('userId', { nullable: true }),
+    user: t.field({
+      type: UserType,
+      nullable: true,
+      resolve: (parent, _, context) =>
+        parent.userId ? context.loaders.users.load(parent.userId) : null,
+    }),
     accessToken: t.exposeString('accessToken', { nullable: true }),
   }),
 });

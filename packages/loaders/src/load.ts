@@ -61,11 +61,20 @@ export const loadGroupedWithCache = async <T extends z.ZodType>(
   const fetched = notCached.length > 0 ? await fetch(notCached) : [];
 
   await Promise.all(
-    notCached.map((id, index) =>
-      Array.isArray(fetched[index])
-        ? cache.set(toCacheKey(id, cachePrefix), fetched[index])
-        : Promise.resolve(null),
-    ),
+    notCached.flatMap((id, index) => {
+      const entities = fetched[index];
+      if (!entities) {
+        return [];
+      }
+
+      const groupCacheKey = toCacheKey(id, cachePrefix);
+      const entityIds = entities.flatMap((e) => (hasId(e) ? [e.id] : []));
+
+      return [
+        cache.set(groupCacheKey, entities),
+        ...entityIds.map((id) => cache.set(`${id}:groups`, groupCacheKey)),
+      ];
+    }),
   );
 
   const idToValue = new Map<string, Array<z.core.output<T>>>(

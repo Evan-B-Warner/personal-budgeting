@@ -8,23 +8,24 @@ type AmountHistoryItem {
   date: Date
 }
 
-type Category {
+input CategoryInput {
+  id: String!
+}
+
+type CategoryType {
   amount: Float
   amountHistory: [AmountHistoryItem!]
   createdAt: Date
   description: String
   id: String
   name: String
-  type: CategoryType
+  type: CategoryTypeEnum
   updatedAt: Date
+  user: UserType
   userId: String
 }
 
-input CategoryInput {
-  id: String!
-}
-
-enum CategoryType {
+enum CategoryTypeEnum {
   SAVINGS
   SPENDING
 }
@@ -33,7 +34,7 @@ input CreateCategoryInput {
   amount: Float!
   description: String!
   name: String!
-  type: CategoryType!
+  type: CategoryTypeEnum!
 }
 
 input CreateIncomeInput {
@@ -41,12 +42,15 @@ input CreateIncomeInput {
   name: String!
 }
 
-input CreateUserInput {
-  email: String!
-  password: String!
+input CreateTransactionInput {
+  amount: Float!
+  categoryId: String
+  date: String!
+  description: String
+  parentTransactionId: String
 }
 
-type CreateUserResponse {
+input CreateUserInput {
   email: String!
   password: String!
 }
@@ -61,16 +65,22 @@ input DeleteIncomeInput {
   id: String!
 }
 
-type Income {
+input DeleteTransactionInput {
+  id: String!
+}
+
+input IncomeInput {
+  id: String!
+}
+
+type IncomeType {
   amount: Float
   createdAt: Date
   id: String
   name: String
   updatedAt: Date
-}
-
-input IncomeInput {
-  id: String!
+  user: UserType
+  userId: String
 }
 
 input LoginInput {
@@ -80,30 +90,55 @@ input LoginInput {
 
 type LoginResponse {
   accessToken: String
+  user: UserType
   userId: String
 }
 
 type Mutation {
-  createCategory(input: CreateCategoryInput!): Category
-  createIncome(input: CreateIncomeInput!): Income
-  createUser(input: CreateUserInput!): CreateUserResponse
-  deleteCategory(input: DeleteCategoryInput!): Category
-  deleteIncome(input: DeleteIncomeInput!): Income
+  createCategory(input: CreateCategoryInput!): CategoryType
+  createIncome(input: CreateIncomeInput!): IncomeType
+  createTransaction(input: CreateTransactionInput!): TransactionType
+  createUser(input: CreateUserInput!): UserType
+  deleteCategory(input: DeleteCategoryInput!): CategoryType
+  deleteIncome(input: DeleteIncomeInput!): IncomeType
+  deleteTransaction(input: DeleteTransactionInput!): TransactionType
   login(input: LoginInput!): LoginResponse
   refreshSession: RefreshSession
-  updateCategory(input: UpdateCategoryInput!): Category
-  updateIncome(input: UpdateIncomeInput!): Income
+  updateCategory(input: UpdateCategoryInput!): CategoryType
+  updateIncome(input: UpdateIncomeInput!): IncomeType
+  updateTransaction(input: UpdateTransactionInput!): TransactionType
 }
 
 type Query {
-  category(input: CategoryInput!): Category
-  income(input: IncomeInput!): Income
-  myCategories: [Category!]
-  myIncomes: [Income!]
+  category(input: CategoryInput!): CategoryType
+  income(input: IncomeInput!): IncomeType
+  myCategories: [CategoryType!]
+  myIncomes: [IncomeType!]
+  myTransactions: [TransactionType!]
+  transactions(input: TransactionInput!): TransactionType
 }
 
 type RefreshSession {
   accessToken: String
+}
+
+input TransactionInput {
+  id: String!
+}
+
+type TransactionType {
+  amount: Float
+  category: CategoryType
+  categoryId: String
+  createdAt: Date
+  date: String
+  description: String
+  id: String
+  parentTransaction: TransactionType
+  parentTransactionId: String
+  updatedAt: Date
+  user: UserType
+  userId: String
 }
 
 input UpdateCategoryInput {
@@ -112,11 +147,25 @@ input UpdateCategoryInput {
   description: String
   id: String!
   name: String
-  type: CategoryType
+  type: CategoryTypeEnum
 }
 
 input UpdateIncomeInput {
   amount: Float
   id: String!
   name: String
+}
+
+input UpdateTransactionInput {
+  amount: Float!
+  categoryId: String
+  date: String
+  description: String
+  id: String!
+  parentTransactionId: String
+}
+
+type UserType {
+  email: String!
+  password: String!
 }

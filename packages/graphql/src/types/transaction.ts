@@ -6,10 +6,12 @@ import {
   type Transaction,
 } from '@personal-finance/core';
 import { ForbiddenError } from '../utils/errors.js';
+import { UserType } from './user.js';
+import { CategoryType } from './category.js';
 
-const TransactionRef = builder.objectRef<Transaction>('Transaction');
+const TransactionType = builder.objectRef<Transaction>('TransactionType');
 
-TransactionRef.implement({
+TransactionType.implement({
   fields: (t) => ({
     id: t.exposeString('id'),
     createdAt: t.expose('createdAt', {
@@ -19,11 +21,31 @@ TransactionRef.implement({
       type: 'Date',
     }),
     userId: t.exposeString('userId'),
+    user: t.field({
+      type: UserType,
+      nullable: true,
+      resolve: (parent, _, context) =>
+        parent.userId ? context.loaders.users.load(parent.userId) : null,
+    }),
     date: t.exposeString('date'),
     amount: t.exposeFloat('amount'),
     description: t.exposeString('description'),
     categoryId: t.exposeString('categoryId'),
+    category: t.field({
+      type: CategoryType,
+      nullable: true,
+      resolve: (parent, _, context) =>
+        parent.categoryId ? context.loaders.categories.load(parent.categoryId) : null,
+    }),
     parentTransactionId: t.exposeString('parentTransactionId'),
+    parentTransaction: t.field({
+      type: TransactionType,
+      nullable: true,
+      resolve: (parent, _, context) =>
+        parent.parentTransactionId
+          ? context.loaders.transactions.load(parent.parentTransactionId)
+          : null,
+    }),
   }),
 });
 
@@ -35,7 +57,7 @@ const TransactionInput = builder.inputType('TransactionInput', {
 
 builder.queryField('transactions', (t) =>
   t.field({
-    type: TransactionRef,
+    type: TransactionType,
     nullable: true,
     args: {
       input: t.arg({ type: TransactionInput, required: true }),
@@ -54,7 +76,7 @@ builder.queryField('transactions', (t) =>
 
 builder.queryField('myTransactions', (t) =>
   t.field({
-    type: [TransactionRef],
+    type: [TransactionType],
     nullable: true,
     args: {},
     shield: ({ context }) => context.session.type !== 'public',
@@ -78,7 +100,7 @@ const CreateTransactionInput = builder.inputType('CreateTransactionInput', {
 
 builder.mutationField('createTransaction', (t) =>
   t.field({
-    type: TransactionRef,
+    type: TransactionType,
     nullable: true,
     args: {
       input: t.arg({ type: CreateTransactionInput, required: true }),
@@ -107,7 +129,7 @@ const UpdateTransactionInput = builder.inputType('UpdateTransactionInput', {
 
 builder.mutationField('updateTransaction', (t) =>
   t.field({
-    type: TransactionRef,
+    type: TransactionType,
     nullable: true,
     args: {
       input: t.arg({ type: UpdateTransactionInput, required: true }),
@@ -120,7 +142,7 @@ builder.mutationField('updateTransaction', (t) =>
       const transaction = await context.loaders.transactions.load(args.id);
       return transaction.userId === context.session.userId;
     },
-    resolve: async (_parent, { input }) => {
+    resolve: async (_parent, { input }, context) => {
       const { id, ...updates } = input;
 
       const transactionUpdates = {
@@ -133,7 +155,12 @@ builder.mutationField('updateTransaction', (t) =>
           : {}),
       };
 
-      return await updateTransaction(id, transactionUpdates);
+      const updatedTransaction = await updateTransaction(id, transactionUpdates);
+      if (updatedTransaction) {
+        await context.cache.invalidate(updatedTransaction.id);
+      }
+
+      return updatedTransaction;
     },
   }),
 );
@@ -146,7 +173,7 @@ const DeleteTransactionInput = builder.inputType('DeleteTransactionInput', {
 
 builder.mutationField('deleteTransaction', (t) =>
   t.field({
-    type: TransactionRef,
+    type: TransactionType,
     nullable: true,
     args: {
       input: t.arg({ type: DeleteTransactionInput, required: true }),
@@ -159,8 +186,13 @@ builder.mutationField('deleteTransaction', (t) =>
       const transaction = await context.loaders.transactions.load(args.id);
       return transaction.userId === context.session.userId;
     },
-    resolve: async (_parent, { input }) => {
-      return await deleteTransaction(input.id);
+    resolve: async (_parent, { input }, context) => {
+      const deletedTransaction = await deleteTransaction(input.id);
+      if (deletedTransaction) {
+        await context.cache.invalidate(deletedTransaction.id);
+      }
+
+      return deletedTransaction;
     },
   }),
 );

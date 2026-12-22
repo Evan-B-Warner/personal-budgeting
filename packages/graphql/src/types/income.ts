@@ -1,10 +1,11 @@
 import { createIncome, deleteIncome, updateIncome, type Income } from '@personal-finance/core';
 import { builder } from '../builder.js';
 import { ForbiddenError } from '../utils/errors.js';
+import { UserType } from './user.js';
 
-const IncomeRef = builder.objectRef<Income>('Income');
+const IncomeType = builder.objectRef<Income>('IncomeType');
 
-IncomeRef.implement({
+IncomeType.implement({
   fields: (t) => ({
     id: t.exposeString('id'),
     createdAt: t.expose('createdAt', {
@@ -12,6 +13,13 @@ IncomeRef.implement({
     }),
     updatedAt: t.expose('updatedAt', {
       type: 'Date',
+    }),
+    userId: t.exposeString('userId'),
+    user: t.field({
+      type: UserType,
+      nullable: true,
+      resolve: (parent, _, context) =>
+        parent.userId ? context.loaders.users.load(parent.userId) : null,
     }),
     name: t.exposeString('name'),
     amount: t.exposeFloat('amount'),
@@ -26,7 +34,7 @@ const IncomeInput = builder.inputType('IncomeInput', {
 
 builder.queryField('income', (t) =>
   t.field({
-    type: IncomeRef,
+    type: IncomeType,
     nullable: true,
     args: {
       input: t.arg({ type: IncomeInput, required: true }),
@@ -45,7 +53,7 @@ builder.queryField('income', (t) =>
 
 builder.queryField('myIncomes', (t) =>
   t.field({
-    type: [IncomeRef],
+    type: [IncomeType],
     nullable: true,
     args: {},
     shield: ({ context }) => context.session.type !== 'public',
@@ -66,7 +74,7 @@ const CreateIncomeInput = builder.inputType('CreateIncomeInput', {
 
 builder.mutationField('createIncome', (t) =>
   t.field({
-    type: IncomeRef,
+    type: IncomeType,
     nullable: true,
     args: {
       input: t.arg({ type: CreateIncomeInput, required: true }),
@@ -92,7 +100,7 @@ const UpdateIncomeInput = builder.inputType('UpdateIncomeInput', {
 
 builder.mutationField('updateIncome', (t) =>
   t.field({
-    type: IncomeRef,
+    type: IncomeType,
     nullable: true,
     args: {
       input: t.arg({ type: UpdateIncomeInput, required: true }),
@@ -105,7 +113,7 @@ builder.mutationField('updateIncome', (t) =>
       const income = await context.loaders.incomes.load(args.id);
       return income.userId === context.session.userId;
     },
-    resolve: async (_parent, { input }) => {
+    resolve: async (_parent, { input }, context) => {
       const { id, ...updates } = input;
 
       const incomeUpdates = {
@@ -113,7 +121,12 @@ builder.mutationField('updateIncome', (t) =>
         ...(updates.amount ? { amount: updates.amount } : {}),
       };
 
-      return await updateIncome(id, incomeUpdates);
+      const updatedIncome = await updateIncome(id, incomeUpdates);
+      if (updatedIncome) {
+        await context.cache.invalidate(updatedIncome.id);
+      }
+
+      return updatedIncome;
     },
   }),
 );
@@ -126,7 +139,7 @@ const DeleteIncomeInput = builder.inputType('DeleteIncomeInput', {
 
 builder.mutationField('deleteIncome', (t) =>
   t.field({
-    type: IncomeRef,
+    type: IncomeType,
     nullable: true,
     args: {
       input: t.arg({ type: DeleteIncomeInput, required: true }),
@@ -139,8 +152,13 @@ builder.mutationField('deleteIncome', (t) =>
       const income = await context.loaders.incomes.load(args.id);
       return income.userId === context.session.userId;
     },
-    resolve: async (_parent, { input }) => {
-      return await deleteIncome(input.id);
+    resolve: async (_parent, { input }, context) => {
+      const deletedIncome = await deleteIncome(input.id);
+      if (deletedIncome) {
+        await context.cache.invalidate(deletedIncome.id);
+      }
+
+      return deletedIncome;
     },
   }),
 );
