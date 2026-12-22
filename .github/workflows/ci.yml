@@ -48,3 +48,13 @@ jobs:
             git status --short --untracked-files=all -- packages/core
             exit 1
           fi
+      - name: Attempt to Generate GQL
+        run: pnpm -C packages/graphql generate
+
+      - name: Verify no Generated GQL
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all -- packages/graphql)" ]; then
+            echo "::error::GQL generation produced modified or new files."
+            git status --short --untracked-files=all -- packages/graphql
+            exit 1
+          fi
