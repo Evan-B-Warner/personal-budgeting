@@ -5,6 +5,7 @@ import SchemaBuilder, {
 } from '@pothos/core';
 import type { GraphQLFieldResolver, GraphQLResolveInfo } from 'graphql';
 import { GraphQLError } from 'graphql/error';
+import './global-types.js';
 
 export interface ShieldArgs<Types extends SchemaTypes> {
   parent: unknown;

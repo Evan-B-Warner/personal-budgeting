@@ -1,12 +1,12 @@
 import { createYoga, type YogaServerInstance } from 'graphql-yoga';
-import { schema } from '@personal-finance/graphql';
 import { createLoaders } from '@personal-finance/loaders';
 import type { Cache } from '@personal-finance/cache';
-import type { GraphQLContext } from '@personal-finance/graphql';
 import {
+  schema,
+  type GraphQLContext,
   REFRESH_TOKEN_SECONDS,
   validateAccessToken,
-} from '@personal-finance/graphql/src/utils/auth.js';
+} from '@personal-finance/graphql';
 import { stringifyCookie } from 'cookie';
 
 const refreshTokens = new WeakMap<Request, string>();
